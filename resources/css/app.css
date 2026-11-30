@@ -1,0 +1,218 @@
+@import url('https://fonts.bunny.net/css?family=inter:400,500,600,700|inter-tight:500,600,700');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+    body {
+        @apply bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-200;
+    }
+}
+
+@layer components {
+    /* Buttons */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold
+               transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50
+               focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+    }
+    .btn-primary {
+        @apply bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800;
+    }
+    .btn-secondary {
+        @apply bg-white text-slate-700 ring-1 ring-inset ring-slate-200 shadow-sm hover:bg-slate-50
+               dark:bg-gray-700 dark:text-gray-200 dark:ring-gray-600 dark:hover:bg-gray-600;
+    }
+    .btn-ghost {
+        @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900
+               dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white;
+    }
+    .btn-danger {
+        @apply bg-rose-600 text-white shadow-sm hover:bg-rose-700;
+    }
+
+    /* Surfaces */
+    .card {
+        @apply rounded-xl border border-slate-200 bg-white shadow-card dark:bg-gray-800 dark:border-gray-700;
+    }
+
+    /* Forms */
+    .label {
+        @apply block text-sm font-medium text-slate-700 mb-1.5 dark:text-gray-300;
+    }
+    .input,
+    .select,
+    .textarea {
+        @apply block w-full rounded-lg border-slate-300 text-slate-900 placeholder:text-slate-400 shadow-sm
+               focus:border-brand-500 focus:ring-brand-500 sm:text-sm
+               dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder:text-gray-400;
+    }
+    .field-error {
+        @apply mt-1.5 text-sm text-rose-600 dark:text-rose-400;
+    }
+
+    /* Badges */
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset;
+    }
+    .badge-slate  { @apply bg-slate-50   text-slate-600  ring-slate-200 dark:bg-gray-700/40 dark:text-gray-300 dark:ring-gray-600; }
+    .badge-brand  { @apply bg-brand-50   text-brand-700  ring-brand-200 dark:bg-blue-900/30 dark:text-blue-300 dark:ring-blue-800; }
+    .badge-green  { @apply bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800; }
+    .badge-amber  { @apply bg-amber-50   text-amber-700  ring-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:ring-amber-800; }
+    .badge-rose   { @apply bg-rose-50    text-rose-700   ring-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:ring-rose-800; }
+
+    /* Sidebar nav items */
+    .nav-item {
+        @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600
+               transition hover:bg-slate-100 hover:text-slate-900
+               dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white;
+    }
+    .nav-item-active {
+        @apply bg-brand-50 text-brand-700 hover:bg-brand-50 hover:text-brand-700
+               dark:bg-blue-900/20 dark:text-blue-300 dark:hover:bg-blue-900/20 dark:hover:text-blue-300;
+    }
+
+    /* Tables and links */
+    .table-th {
+        @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-gray-400;
+    }
+    /* Long tables: scroll inside the box so the header row stays in view (sticky needs the scrolling box itself) */
+    .table-scroll {
+        @apply max-h-[75vh] overflow-auto;
+    }
+    .table-scroll thead th {
+        @apply sticky top-0 z-10 bg-white shadow-[inset_0_-1px_0_theme(colors.slate.200)] dark:bg-gray-800 dark:shadow-[inset_0_-1px_0_theme(colors.gray.700)];
+    }
+    .table-td {
+        @apply px-4 py-3 text-sm text-slate-700 dark:text-gray-300;
+    }
+    .link {
+        @apply text-brand-600 hover:text-brand-700 hover:underline dark:text-blue-400 dark:hover:text-blue-300;
+    }
+}
+
+/* DARK OVERRIDES — remaps raw utilities used in views; prefer component classes in new code */
+.dark .bg-white { background-color: #1f2937; }
+.dark .bg-slate-50 { background-color: #1f2937; }
+.dark .bg-slate-100 { background-color: #374151; }
+.dark .border-slate-100 { border-color: #1f2937; }
+.dark .border-slate-200 { border-color: #374151; }
+.dark .border-slate-300 { border-color: #4b5563; }
+.dark .divide-slate-100 > * + * { border-color: #1f2937; }
+.dark .divide-slate-200 > * + * { border-color: #374151; }
+.dark .text-slate-400 { color: #9ca3af; }
+.dark .text-slate-500 { color: #9ca3af; }
+.dark .text-slate-600 { color: #d1d5db; }
+.dark .text-slate-700 { color: #e5e7eb; }
+.dark .text-slate-800 { color: #f3f4f6; }
+.dark .text-slate-900 { color: #f9fafb; }
+.dark .hover\:bg-slate-50:hover { background-color: rgb(55 65 81 / 0.4); }
+.dark .hover\:bg-slate-100:hover { background-color: #374151; }
+.dark .ring-slate-200 { --tw-ring-color: #374151; }
+.dark .bg-brand-50 { background-color: rgb(30 58 138 / 0.2); }
+.dark .text-brand-600 { color: #60a5fa; }
+.dark .text-brand-700 { color: #93c5fd; }
+[x-cloak] { display: none !important; }
+.dark .bg-slate-200 { background-color: #4b5563; }
+.dark .bg-slate-300 { background-color: #6b7280; }
+.dark .text-slate-300 { color: #6b7280; }
+.dark .hover\:text-slate-700:hover,
+.dark .hover\:text-slate-800:hover,
+.dark .focus\:text-slate-800:focus { color: #f9fafb; }
+.dark .hover\:border-slate-300:hover { border-color: #6b7280; }
+.dark .hover\:bg-slate-200:hover { background-color: #4b5563; }
+.dark .focus\:bg-slate-50:focus,
+.dark .focus\:bg-slate-100:focus { background-color: #374151; }
+.dark .hover\:text-brand-700:hover { color: #93c5fd; }
+.dark .bg-brand-100 { background-color: rgb(30 58 138 / 0.4); }
+.dark .focus\:bg-brand-50:focus { background-color: rgb(30 58 138 / 0.2); }
+
+/* Rendered markdown (<x-ui.markdown>) */
+.md { @apply text-sm leading-relaxed text-slate-700 break-words; }
+.md > * + * { @apply mt-2; }
+.md h1, .md h2, .md h3 { @apply font-display font-semibold text-slate-900; }
+.md h1 { @apply text-lg; }
+.md h2 { @apply text-base; }
+.md ul { @apply list-disc pl-5; }
+.md ol { @apply list-decimal pl-5; }
+.md ul:has(input[type=checkbox]) { @apply list-none pl-1; }
+.md input[type=checkbox] { @apply mr-1.5 align-middle; }
+.md a { @apply text-brand-600 hover:underline; }
+.md code { @apply rounded bg-slate-100 px-1 py-0.5 font-mono text-xs; }
+.md pre { @apply overflow-x-auto rounded-lg bg-slate-100 p-3; }
+.md pre code { @apply bg-transparent p-0; }
+.md blockquote { @apply border-l-4 border-slate-200 pl-3 text-slate-500; }
+.md img { @apply max-h-96 max-w-full rounded-lg border border-slate-200; }
+.md table { @apply w-full border-collapse text-sm; }
+.md th, .md td { @apply border border-slate-200 px-2 py-1 text-left; }
+.dark .md code, .dark .md pre { background-color: #374151; }
+
+/* Sidebar layouts (html[data-sidebar] = full | half | mini). Below lg the sidebar is always the slide-over drawer. */
+.sb-aside { transform: translateX(-100%); transition: transform .2s ease, width .2s ease, visibility .2s; }
+.sb-aside.sb-open { transform: none; }
+.sb-main { transition: padding-left .2s ease; }
+@media (prefers-reduced-motion: reduce) {
+    .sb-aside, .sb-main { transition: none; }
+}
+@media (min-width: 1024px) {
+    html:not([data-sidebar=mini]) .sb-aside { transform: none; }
+    html:not([data-sidebar=mini]) .sb-backdrop, html:not([data-sidebar=mini]) .sb-topbar { display: none; }
+    html[data-sidebar=full] .sb-main { padding-left: 16rem; }
+    html[data-sidebar=half] .sb-main { padding-left: 4rem; }
+    html[data-sidebar=half] .sb-aside { width: 4rem; }
+    html[data-sidebar=mini] .sb-aside:not(.sb-open) { visibility: hidden; }
+    html[data-sidebar=half] .sb-label, html[data-sidebar=half] .sb-toggle-head { display: none; }
+    html:not([data-sidebar=half]) .sb-toggle-foot { display: none; }
+    html[data-sidebar=half] .sb-brand { justify-content: center; padding-left: 0; padding-right: 0; }
+    html[data-sidebar=half] .sb-heading { height: 1px; margin: .5rem .75rem; padding: 0; overflow: hidden; font-size: 0; background: rgb(226 232 240); }
+    html[data-sidebar=half].dark .sb-heading { background: rgb(55 65 81); }
+    html[data-sidebar=half] .nav-item, html[data-sidebar=half] .sb-user { justify-content: center; padding-left: 0; padding-right: 0; }
+    html[data-sidebar=half] .sb-usermenu { width: 14rem; }
+}
+
+/* Instant tooltip (resources/js/tooltip.js) */
+.ui-tip { position: fixed; z-index: 9999; pointer-events: none; opacity: 0; max-width: 18rem; border-radius: .375rem; padding: .25rem .5rem; font-size: .75rem; line-height: 1.1rem; font-weight: 500;
+    background: #0f172a; color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / .12), 0 4px 12px rgb(0 0 0 / .25); transition: opacity .08s; }
+.ui-tip-on { opacity: 1; }
+.dark .ui-tip { background: #f3f4f6; color: #111827; box-shadow: 0 4px 12px rgb(0 0 0 / .4); }
+
+/* Board: calm cards, per-column scroll, smooth drag */
+.board-column:not(:has(> li))::before { content: 'Drop tasks here'; display: block; border: 1px dashed #cbd5e1; border-radius: .5rem; padding: 1rem .5rem; text-align: center; font-size: .75rem; color: #94a3b8; }
+.dark .board-column:not(:has(> li))::before { border-color: #4b5563; color: #6b7280; }
+/* column count: plain, amber at the column limit, red over it */
+.board-count { border-radius: 9999px; background: #e2e8f0; padding: .125rem .375rem; font-size: 11px; font-weight: 600; line-height: 1; color: #64748b; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.board-count[data-state=at] { background: #fef3c7; color: #b45309; }
+.board-count[data-state=over] { background: #fee2e2; color: #b91c1c; }
+.dark .board-count { background: #374151; color: #9ca3af; }
+.dark .board-count[data-state=at] { background: rgb(245 158 11 / .2); color: #fbbf24; }
+.dark .board-count[data-state=over] { background: rgb(239 68 68 / .2); color: #f87171; }
+/* "Card options": <html data-board-hide="code deadline"> hides those fields on every card (board-options.js) */
+:is(html[data-board-hide~=type] [data-f=type],html[data-board-hide~=priority] [data-f=priority],html[data-board-hide~=module] [data-f=module],html[data-board-hide~=code] [data-f=code],html[data-board-hide~=deadline] [data-f=deadline],html[data-board-hide~=checklist] [data-f=checklist],html[data-board-hide~=subtasks] [data-f=subtasks],html[data-board-hide~=client] [data-f=client],html[data-board-hide~=labels] [data-f=labels],html[data-board-hide~=assignees] [data-f=assignees],html[data-board-hide~=value] [data-f=value],html[data-board-hide~=hours] [data-f=hours]) { display: none; }
+.board-card { transition: box-shadow .15s ease, background-color .15s ease; }
+.board-card:hover { box-shadow: 0 2px 8px rgb(15 23 42 / .12); }
+.dark .board-card:hover { box-shadow: 0 2px 8px rgb(0 0 0 / .5); }
+.board-ghost { opacity: .35; background: #e2e8f0 !important; box-shadow: inset 0 0 0 1px #94a3b8 !important; }
+.dark .board-ghost { background: #374151 !important; }
+.board-ghost > * { visibility: hidden; }
+.board-chosen { cursor: grabbing !important; }
+.board-drag { opacity: 1 !important; transform: rotate(2deg) scale(1.03); box-shadow: 0 14px 28px rgb(15 23 42 / .28) !important; z-index: 50; }
+.board-dropped { animation: board-settle .2s cubic-bezier(.2, 0, 0, 1); }
+@keyframes board-settle { from { transform: scale(1.03); box-shadow: 0 10px 20px rgb(15 23 42 / .2); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+    .board-card, .board-dropped { animation: none; transition: none; }
+    .board-drag { transform: none; }
+    .ui-tip { transition: none; }
+}
+
+/* board task slide-over */
+.task-embed { container-type: inline-size; }
+.task-grid { grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 600px) { .task-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+.task-panel { animation: panel-in .2s cubic-bezier(.2, 0, 0, 1); }
+@keyframes panel-in { from { transform: translateX(2rem); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .task-panel { animation: none; } }
