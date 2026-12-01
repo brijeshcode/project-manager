@@ -92,6 +92,9 @@ class Show extends Component
         return view('livewire.invoices.show', [
             'invoice' => $invoice,
             'balance' => $balance,
+            'monthPayments' => $invoice->for_month
+                ? \App\Models\Payment::where('client_id', $invoice->client_id)->where('for_month', $invoice->for_month)->orderBy('paid_on')->get(['id', 'paid_on', 'amount_cents', 'currency_id'])
+                : collect(),
             'banks' => BankAccount::orderBy('label')->get(['id', 'label', 'bank_name']),
         ]);
     }

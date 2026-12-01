@@ -63,6 +63,10 @@
                     @if ($invoice->due_on)
                         <div class="flex justify-between"><dt class="text-slate-500 dark:text-gray-400">Due</dt><dd class="text-gray-900 dark:text-white">{{ $invoice->due_on->toFormattedDateString() }}</dd></div>
                     @endif
+                    @if ($invoice->for_month)
+                        <div class="flex justify-between" data-test="month-payments"><dt class="text-slate-500 dark:text-gray-400">Payments for {{ $invoice->forMonthLabel() }}</dt>
+                            <dd class="text-right tabular-nums text-gray-900 dark:text-white">@forelse ($monthPayments as $p)<a href="{{ route('payments.show', $p) }}" class="link block">{{ \App\Support\Money::format($p->amount_cents, $p->currency) }} · {{ $p->paid_on->toFormattedDateString() }}</a>@empty <span class="text-slate-500 dark:text-gray-400">None recorded</span>@endforelse</dd></div>
+                    @endif
                     <div class="flex justify-between"><dt class="text-slate-500 dark:text-gray-400">Client balance</dt><dd class="tabular-nums text-gray-900 dark:text-white">{{ \App\Support\Money::format(max($balance, 0), $invoice->client->currency) }}</dd></div>
                     @if ($invoice->emailed_at)
                         <div class="flex justify-between"><dt class="text-slate-500 dark:text-gray-400">Emailed</dt><dd class="text-gray-900 dark:text-white">{{ $invoice->emailed_at->toFormattedDateString() }}</dd></div>

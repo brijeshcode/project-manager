@@ -183,3 +183,13 @@ it('keeps the ?client= link from the invoice page as the list filter', function 
     $c = payClient('Zed');
     $this->get(route('payments.index', ['client' => $c->id]))->assertOk()->assertSee('Zed balance');
 });
+
+it('fills the payment month from the latest invoice and lists it on that invoice', function () {
+    $this->actingAs(payOwner());
+    $c = payClient();
+    $inv = payInvoice($c, 10000);
+    $inv->update(['for_month' => '2026-11']);
+    payForm($c)->assertSet('for_month', '2026-11')->call('save')->assertHasNoErrors();
+    expect(Payment::sole()->for_month)->toBe('2026-11');
+    $this->get(route('invoices.show', $inv))->assertSeeInOrder(['Payments for Nov 2026', '$100.00']);
+});

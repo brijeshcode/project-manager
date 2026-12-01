@@ -36,6 +36,9 @@ trait PaymentFields
         $client = $this->client_id ? Client::find($this->client_id) : null;
         $this->currency = $client ? strtoupper($client->currency) : '';
         $this->exchange_rate = $client ? self::tidy(LocalCurrency::rateFor($client->currency)) : '';
+        if ($this->for_month === '' && $client) { // the month of the latest invoice it most likely pays
+            $this->for_month = (string) $client->invoices()->where('status', 'sent')->whereNotNull('for_month')->latest('issued_on')->latest('id')->value('for_month');
+        }
     }
 
     public function updatedCurrency(): void
