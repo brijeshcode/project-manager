@@ -72,8 +72,8 @@
                         @php
                             $t = $totals[$client->id];
                             $balance = $t['received'] - $t['billed'];
-                            $lt = $localTotals[$client->id];
-                            $localBalance = $lt['missing'] > 0 ? null : $lt['received'] - $lt['billed'];
+                            $localBalance = $localBalances[$client->id];
+                            $gain = $fx[$client->id] ?? null;
                             $sub = $subs[$client->id] ?? null;
                             $foreign = strtoupper($client->currency) !== $localCode;
                             $cls = $balance < 0 ? 'text-red-600 dark:text-red-400' : ($balance > 0 ? 'text-green-600 dark:text-green-400' : 'text-gray-500 dark:text-gray-400');
@@ -105,6 +105,7 @@
                             <td class="table-td whitespace-nowrap" data-test="client-balance">
                                 <div class="{{ $cls }}">{{ \App\Support\Money::format(abs($balance), $client->currency) }}</div>
                                 <div class="text-xs {{ $cls }}">{{ $lbl }}@if ($foreign && $localBalance !== null) &bull; {{ \App\Support\Money::format(abs($localBalance), $localCode) }}@endif</div>
+                                @if ($foreign && $gain)<div class="text-xs text-gray-500 dark:text-gray-400" data-test="fx-gain" title="Paid at a different rate than invoiced">FX {{ $gain > 0 ? 'gain' : 'loss' }} {{ \App\Support\Money::format(abs($gain), $localCode) }}</div>@endif
                             </td>
                             <td class="table-td whitespace-nowrap text-right">
                                 <div class="flex items-center justify-end gap-3">

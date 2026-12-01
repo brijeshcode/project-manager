@@ -97,7 +97,6 @@
                         <th class="table-th">Client</th>
                         <th class="table-th">Issued</th>
                         <th class="table-th">Invoice month</th>
-                        <th class="table-th">Billed for</th>
                         <th class="table-th text-right">Amount</th>
                         <th class="table-th">Status</th>
                         <th class="table-th"><span class="sr-only">Actions</span></th>
@@ -110,7 +109,6 @@
                             <td class="table-td whitespace-nowrap"><a href="{{ route('invoices.show', $i) }}" class="link font-medium">{{ $i->number }}</a></td>
                             <td class="table-td">{{ $i->client->name }}</td>
                             <td class="table-td whitespace-nowrap">{{ $i->issued_on->toFormattedDateString() }}</td>
-                            <td class="table-td whitespace-nowrap" data-test="month">{{ $i->issued_on->format('M Y') }}</td>
                             <td class="table-td whitespace-nowrap" data-test="for-month">{{ $i->forMonthLabel() ?? '—' }}</td>
                             <td class="table-td whitespace-nowrap text-right tabular-nums">
                                 <span class="font-medium text-gray-900 dark:text-white">{{ \App\Support\Money::format($i->total_cents, $i->currency) }}</span>

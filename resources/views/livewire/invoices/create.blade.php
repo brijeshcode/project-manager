@@ -39,6 +39,11 @@
                     @error('issuedOn') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
                 <div>
+                    <label for="forMonth" class="label">Billed for (month)</label>
+                    <input wire:model.live="forMonth" id="forMonth" type="month" class="input dark:[color-scheme:dark]" />
+                    @error('forMonth') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+                <div>
                     <label for="bankAccountId" class="label">Pay to</label>
                     <select wire:model="bankAccountId" id="bankAccountId" class="select">
                         <option value="">No bank details</option>

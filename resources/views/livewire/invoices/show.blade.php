@@ -8,7 +8,7 @@
     $open = $invoice->status !== 'void';
 @endphp
 <div>
-    <x-ui.page-header :title="'Invoice '.$invoice->number" :subtitle="$invoice->client->name.' · issued '.$invoice->issued_on->toFormattedDateString()">
+    <x-ui.page-header :title="'Invoice '.$invoice->number" :subtitle="$invoice->client->name.' · issued '.$invoice->issued_on->toFormattedDateString().($invoice->for_month ? ' · for '.$invoice->forMonthLabel() : '')">
         <x-slot:actions>
             <a href="{{ route('invoices.index') }}" class="btn btn-ghost">All invoices</a>
             <a href="{{ route('invoices.pdf', $invoice) }}" target="_blank" class="btn btn-secondary">Download PDF</a>

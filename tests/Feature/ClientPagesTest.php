@@ -93,7 +93,7 @@ it('index computes totals with grouped queries, not per row', function () {
     DB::enableQueryLog();
     Livewire::actingAs(cpAdmin())->test(Index::class)->assertOk();
     $n = collect(DB::getQueryLog())->filter(fn ($q) => str_contains($q['query'], 'from "invoices"') || str_contains($q['query'], 'from `invoices`'))->count();
-    expect($n)->toBeLessThanOrEqual(3); // constant: client totals, local totals, subscription usage
+    expect($n)->toBeLessThanOrEqual(4); // constant: client totals, local totals, open invoices, subscription usage
 });
 
 it('index links to view, edit and add project', function () {

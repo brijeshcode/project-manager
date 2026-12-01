@@ -56,10 +56,16 @@ trait BuildsInvoiceItems
         $this->tab = 'subs';
     }
 
-    /** Subscriptions running and due in the invoice-date month, with that period's line if one exists and why it can't be picked. */
+    public function updatedForMonth(): void
+    {
+        $this->updatedIssuedOn();
+    }
+
+    /** Subscriptions running and due in the invoice month (else the invoice-date month), with that period's line if one exists and why it can't be picked. */
     protected function subscriptions(Client $client, array $used): Collection
     {
-        $month = rescue(fn () => \Carbon\Carbon::parse($this->issuedOn), today(), false);
+        $month = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $this->forMonth) ? \Carbon\Carbon::createFromFormat('!Y-m', $this->forMonth)
+            : rescue(fn () => \Carbon\Carbon::parse($this->issuedOn), today(), false);
         $picked = collect([...$this->groups, ...$this->parkedGroups])->pluck('sub')->filter()->all();
 
         return $client->recurringCharges()->where(fn ($q) => $q->whereNull('client_state')->orWhere('client_state', '!=', \App\Models\RecurringCharge::AWAITING))->orderBy('description')->get()

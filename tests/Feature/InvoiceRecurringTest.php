@@ -25,8 +25,16 @@ beforeEach(function () {
 
 function irBuilder($test)
 {
-    return Livewire::withQueryParams(['client' => $test->client->id])->actingAs($test->owner)->test(Create::class);
+    return Livewire::withQueryParams(['client' => $test->client->id])->actingAs($test->owner)->test(Create::class)->set('forMonth', ''); // picker falls back to the invoice date
 }
+
+it('post-pay: a new invoice bills last month by default and saves its invoice month', function () {
+    Livewire::withQueryParams(['client' => $this->client->id])->actingAs($this->owner)->test(Create::class)
+        ->assertSet('forMonth', '2026-10')
+        ->set('forMonth', '2026-11')->set('pickSubs', [(string) $this->charge->id])->call('addPicked')
+        ->assertSet('groups.0.label', 'Hosting (Nov 2026)')->call('save')->assertHasNoErrors();
+    expect(Invoice::sole()->for_month)->toBe('2026-11')->and(Invoice::sole()->issued_on->toDateString())->toBe('2026-11-15');
+});
 
 function irPicked($test)
 {

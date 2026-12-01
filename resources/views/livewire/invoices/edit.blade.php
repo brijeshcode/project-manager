@@ -27,7 +27,7 @@
                 </div>
                 <div>
                     <label for="forMonth" class="label">Billed for (month)</label>
-                    <input wire:model="forMonth" id="forMonth" type="month" class="input dark:[color-scheme:dark]" />
+                    <input wire:model.live="forMonth" id="forMonth" type="month" class="input dark:[color-scheme:dark]" />
                     @error('forMonth') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
                 <div>

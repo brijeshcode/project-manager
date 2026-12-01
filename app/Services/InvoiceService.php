@@ -27,7 +27,7 @@ class InvoiceService
      * @param  array<int, string>  $labels  line id => label; lines sharing a label print as one row
      * @param  array<int, int>  $amounts  recurring line id => amount typed on the invoice (cents, line currency)
      */
-    public function create(Client $client, array $lineIds, array $customLines = [], float $taxPercent = 0.0, ?int $bankAccountId = null, ?string $exchangeRate = null, ?string $currency = null, bool $draft = false, ?string $issuedOn = null, array $labels = [], bool $showQuantity = false, array $amounts = []): Invoice
+    public function create(Client $client, array $lineIds, array $customLines = [], float $taxPercent = 0.0, ?int $bankAccountId = null, ?string $exchangeRate = null, ?string $currency = null, bool $draft = false, ?string $issuedOn = null, array $labels = [], bool $showQuantity = false, array $amounts = [], ?string $forMonth = null): Invoice
     {
         $labels = array_filter(array_map(fn ($l) => mb_substr(trim((string) $l), 0, 500), $labels), fn ($l) => $l !== '');
         if ($exchangeRate !== null && ! Money::isValidRate($exchangeRate)) {
@@ -45,7 +45,7 @@ class InvoiceService
             throw ValidationException::withMessages(['lines' => 'Add at least one line.']);
         }
 
-        $invoice = DB::transaction(function () use ($client, $lineIds, $custom, $pctHundredths, $bankAccountId, $cur, $rate, $conv, $draft, $issuedOn, $labels, $showQuantity, $amounts) {
+        $invoice = DB::transaction(function () use ($client, $lineIds, $custom, $pctHundredths, $bankAccountId, $cur, $rate, $conv, $draft, $issuedOn, $labels, $showQuantity, $amounts, $forMonth) {
             $order = array_flip($lineIds);
             $picked = BillableLine::pending()->where('client_id', $client->id)->whereIn('id', $lineIds)->lockForUpdate()->get()
                 ->sortBy(fn ($l) => $order[$l->id])->values();
@@ -72,6 +72,7 @@ class InvoiceService
                 'client_id' => $client->id,
                 'status' => $draft ? 'draft' : 'sent', // draft = not sent: no effect on the client balance
                 'issued_on' => $issued,
+                'for_month' => $forMonth,
                 'due_on' => $terms && preg_match('/^net-(\d{1,3})$/i', trim($terms), $m) ? $issued->copy()->addDays((int) $m[1]) : null,
                 'currency' => $cur,
                 'subtotal_cents' => $subtotal,

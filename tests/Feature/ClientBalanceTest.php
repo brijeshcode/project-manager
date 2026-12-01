@@ -76,3 +76,11 @@ it('keeps frozen rates: a later rate change moves neither the local balance nor 
     expect($this->acct->localBalanceCents($this->c))->toBe(-835000)       // 8,350 + 8,350 billed, 8,350 paid
         ->and($this->acct->totals([$this->c->id])[$this->c->id]['billed'])->toBe(10000 + 9278); // USD row as is; INR row via today's rate
 });
+
+it('owed balance is at the open invoice rate; a rate gain on settled invoices is kept apart', function () {
+    app(InvoiceService::class)->create($this->c, [cbLine($this->c, 10000)->id]); // 100 USD at 83.5
+    cbPay($this->c, 10000, 'USD', '90');                                          // paid at 90: +650 INR gain
+    app(InvoiceService::class)->create($this->c, [cbLine($this->c, 5000)->id]);  // 50 USD open at 83.5
+    expect($this->acct->localBalanceCents($this->c))->toBe(-417500)
+        ->and($this->acct->localTotals([$this->c->id])[$this->c->id]['received'] - $this->acct->localTotals([$this->c->id])[$this->c->id]['billed'] + 417500)->toBe(65000); // the gain, kept out
+});

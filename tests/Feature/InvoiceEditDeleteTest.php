@@ -127,7 +127,8 @@ it('edit page loads, saves and redirects; delete from the show page redirects to
         ->set('taxPercent', '5')->set('forMonth', '2024-01')
         ->call('save')->assertHasNoErrors()->assertRedirect(route('invoices.show', $inv));
     expect($inv->fresh()->tax_cents)->toBe(500)->and($inv->fresh()->for_month)->toBe('2024-01');
-    Livewire::actingAs($owner)->test(Index::class)->assertSeeInOrder(['Billed for', $inv->number, 'Jan 2024']);
+    Livewire::actingAs($owner)->test(Index::class)->assertSeeInOrder(['Invoice month', $inv->number, 'Jan 2024']);
+    $this->actingAs($owner)->get(route('invoices.show', $inv))->assertSee('for Jan 2024');
     Livewire::actingAs($owner)->test(Edit::class, ['invoice' => $inv->fresh()])->assertSet('forMonth', '2024-01')
         ->set('forMonth', '2024-13')->call('save')->assertHasErrors('forMonth');
 
@@ -246,7 +247,6 @@ it('year dropdown lists years back to the oldest invoice and filters to one', fu
         ->assertViewHas('years', [2026, 2025, 2024])
         ->call('setYear', '2024')->assertSet('from', '2024-01-01')->assertSet('to', '2024-12-31')->assertViewHas('year', 2024)
         ->assertSee($old->number)->assertDontSee($now->number)->assertSeeInOrder(['Invoices sent', '1', 'Total invoiced'])
-        ->assertSeeInOrder(['Invoice month', 'Jul 2024'])
         ->call('setYear', '')->assertSeeInOrder(['Invoices sent', '2', 'Total invoiced'])->assertSet('from', '')->assertViewHas('year', null)->assertSee($now->number)
         ->call('setYear', 'junk')->assertSet('from', '');
 

@@ -27,6 +27,7 @@ class Create extends Component
     public string $exchangeRate = '';
     public string $currency = '';
     public string $issuedOn = '';
+    public string $forMonth = '';
 
     #[Url(as: 'client', except: '')]
     public string $pick = '';
@@ -35,6 +36,7 @@ class Create extends Component
     {
         $this->authorize('manage-money');
         $this->issuedOn = today()->toDateString();
+        $this->forMonth = today()->subMonthNoOverflow()->format('Y-m'); // post-pay: this month's invoice bills last month
         $client = ctype_digit($this->pick) ? Client::find((int) $this->pick) : null;
         $client ? $this->loadClient($client) : $this->pick = '';
     }
@@ -129,6 +131,7 @@ class Create extends Component
         $this->validate($this->itemRules() + [
             'currency' => ['nullable', Rule::in($this->currencyOptions($client))],
             'issuedOn' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:'.now()->addYear()->toDateString()],
+            'forMonth' => ['nullable', 'date_format:Y-m'],
             'taxPercent' => ['bail', 'required', 'regex:/^\d{1,3}(\.\d{1,2})?$/', fn ($a, $v, $fail) => Money::toCents($v) <= 10000 || $fail('Tax must be between 0 and 100.')],
             'bankAccountId' => ['nullable', 'regex:/^\d{1,18}$/', Rule::exists('bank_accounts', 'id')],
             'exchangeRate' => $same ? 'nullable' : ['bail', 'required', 'string', fn ($a, $v, $fail) => Money::isValidRate((string) $v) || $fail('Enter a positive rate with up to 6 decimals (max 999999.999999).')],
@@ -151,6 +154,7 @@ class Create extends Component
             $labels,
             $this->showQuantity,
             $this->groupAmounts(),
+            $this->forMonth ?: null,
         );
 
         return $this->redirectRoute('invoices.show', $invoice);

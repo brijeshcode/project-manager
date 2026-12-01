@@ -18,12 +18,54 @@ class ClientAccount
         return $t['received'] - $t['billed'];
     }
 
-    /** Same balance in the local currency from the stored local amounts; null when any row lacks one. */
+    /** Same balance in the local currency; null when a row it rests on lacks a local amount. */
     public function localBalanceCents(Client $client): ?int
     {
-        $t = $this->localTotals([$client->id])[$client->id];
+        return $this->localBalances([$client->id])[$client->id];
+    }
 
-        return $t['missing'] > 0 ? null : $t['received'] - $t['billed'];
+    /**
+     * [client_id => ?int] the own-currency balance at the rates of the rows it is still open on: an amount owed at its newest
+     * unpaid invoices' rates, a credit at its newest payments' rates. Rate gains/losses on settled rows stay out:
+     * gain = (local received - local billed) - this.
+     */
+    public function localBalances(array $clientIds, ?array $totals = null): array
+    {
+        $clients = Client::whereIn('id', $clientIds)->get()->keyBy('id');
+        $totals ??= $this->totals($clientIds);
+        $owing = array_keys(array_filter($totals, fn ($t) => $t['received'] < $t['billed']));
+        $credit = array_keys(array_filter($totals, fn ($t) => $t['received'] > $t['billed']));
+        // ponytail: loads every row of clients with a balance; cap per client if histories grow very long
+        $invoices = Invoice::whereIn('client_id', $owing)->where('status', 'sent')->latest('issued_on')->latest('id')
+            ->get(['client_id', 'currency_id', 'total_cents as own', 'local_total_cents as local'])->groupBy('client_id');
+        $payments = Payment::whereIn('client_id', $credit)->latest('paid_on')->latest('id')
+            ->get(['client_id', 'currency_id', 'amount_cents as own', 'local_amount_cents as local'])->groupBy('client_id');
+        $out = [];
+        foreach ($totals as $id => $t) {
+            $left = abs($t['received'] - $t['billed']);
+            $sign = $t['received'] < $t['billed'] ? -1 : 1;
+            $rows = ($sign < 0 ? $invoices : $payments)[$id] ?? collect();
+            $local = 0;
+            foreach ($rows->where('currency_id', $clients[$id]->currency_id) as $r) {
+                if ($left <= 0) {
+                    break;
+                }
+                if ($r->local === null) {
+                    $local = null;
+                    break;
+                }
+                $part = min($left, (int) $r->own);
+                $local += $part === (int) $r->own ? (int) $r->local : intdiv($part * (int) $r->local + intdiv((int) $r->own, 2), max(1, (int) $r->own));
+                $left -= $part;
+            }
+            if ($local !== null && $left > 0) { // rows in other currencies: the rest at today's rate
+                $rate = LocalCurrency::rateFor($clients[$id]->currency);
+                $local = $rate === null ? null : $local + Money::convert($left, $rate);
+            }
+            $out[$id] = $local === null ? null : $sign * $local;
+        }
+
+        return $out;
     }
 
     /**

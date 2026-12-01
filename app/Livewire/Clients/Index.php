@@ -72,7 +72,13 @@ class Index extends Component
         );
 
         $account = app(ClientAccount::class);
-        $allLocal = $account->localTotals(Client::pluck('id')->all());
+        $ids = Client::pluck('id')->all();
+        $allLocal = $account->localTotals($ids);
+        $totals = $account->totals($ids);
+        $localBalances = $account->localBalances($ids, $totals);
+        // paid at a different rate than invoiced: kept out of the balance, shown apart
+        $fx = array_map(fn ($t, $b) => $t['missing'] > 0 || $b === null ? null : $t['received'] - $t['billed'] - $b, $allLocal, $localBalances);
+        $fx = array_combine(array_keys($allLocal), $fx);
         $active = RecurringCharge::withUsage()->where('active', true)->whereNull('client_state')->with(['client', 'project'])->get();
         $subs = $active->groupBy('client_id')->map(function ($g) {
             $cur = $g->first()->client->currency;
@@ -83,17 +89,18 @@ class Index extends Component
         });
 
         return view('livewire.clients.index', [
-            'localTotals' => $allLocal,
+            'localBalances' => $localBalances,
+            'fx' => $fx,
             'subs' => $subs,
             'localCode' => LocalCurrency::code(),
             'stats' => [
                 'income' => array_sum(array_column($allLocal, 'received')),
-                'balance' => array_sum(array_map(fn ($t) => $t['received'] - $t['billed'], $allLocal)),
+                'balance' => array_sum(array_filter($localBalances, 'is_int')),
                 'subs' => (int) $active->sum('local_amount_cents'),
                 'missing' => array_sum(array_column($allLocal, 'missing')) > 0,
             ],
             'clients' => $clients,
-            'totals' => app(ClientAccount::class)->totals($clients->pluck('id')->all()),
+            'totals' => $totals,
             'perPage' => $perPage,
         ]);
     }

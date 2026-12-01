@@ -44,6 +44,7 @@
             <table align="right" style="border-collapse:collapse;margin-left:auto;">
                 <tr><td style="padding:0 16px 4px 0;color:#64748b;">Invoice no.</td><td style="padding:0 0 4px;text-align:right;">{{ $invoice->number }}</td></tr>
                 <tr><td style="padding:0 16px 4px 0;color:#64748b;">Issued</td><td style="padding:0 0 4px;text-align:right;">{{ $invoice->issued_on->toFormattedDateString() }}</td></tr>
+                @if ($invoice->for_month)<tr><td style="padding:0 16px 4px 0;color:#64748b;">Invoice month</td><td style="padding:0 0 4px;text-align:right;">{{ $invoice->forMonthLabel() }}</td></tr>@endif
                 @if ($invoice->due_on)<tr><td style="padding:0 16px 4px 0;color:#64748b;">Due</td><td style="padding:0 0 4px;text-align:right;font-weight:bold;">{{ $invoice->due_on->toFormattedDateString() }}</td></tr>@endif
             </table>
         </td>
