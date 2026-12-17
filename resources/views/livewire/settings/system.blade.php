@@ -2,6 +2,34 @@
     <x-ui.page-header title="System" subtitle="Defaults for everyone. Each person can still pick their own sidebar layout from the sidebar." />
 
     <form wire:submit="save" class="space-y-8" data-test="system-form">
+        <section class="grid gap-4 lg:grid-cols-3" data-test="section-branding">
+            <div>
+                <h2 class="text-base font-semibold text-slate-900 dark:text-white">Branding</h2>
+                <p class="mt-1 text-sm text-slate-500 dark:text-gray-400">The name and logo shown in the sidebar, browser tab and sign-in page.</p>
+            </div>
+            <div class="card space-y-4 p-5 lg:col-span-2">
+                <div class="max-w-sm">
+                    <label for="app-name" class="label">System title</label>
+                    <input id="app-name" type="text" wire:model="appName" maxlength="40" class="input" data-test="app-name">
+                    @error('appName') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label for="app-logo" class="label">Logo icon <span class="font-normal text-slate-400">(square PNG, SVG, JPG or WebP, up to 1 MB)</span></label>
+                    <div class="flex items-center gap-3">
+                        @php($current = $logo && ! $errors->has('logo') && $logo->isPreviewable() ? $logo->temporaryUrl() : \App\Support\Settings::appLogoUrl())
+                        @if ($current)
+                            <img src="{{ $current }}" alt="Logo" class="h-10 w-10 rounded-lg object-contain ring-1 ring-slate-200 dark:ring-gray-700">
+                        @endif
+                        <input id="app-logo" type="file" wire:model="logo" accept="image/*" class="text-sm" data-test="app-logo-input">
+                        @if (! $logo && \App\Support\Settings::appLogoUrl())
+                            <button type="button" wire:click="removeLogo" class="text-sm font-medium text-rose-600 hover:underline dark:text-rose-400" data-test="remove-logo">Remove</button>
+                        @endif
+                    </div>
+                    @error('logo') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+            </div>
+        </section>
+
         <section class="grid gap-4 lg:grid-cols-3" data-test="section-lists">
             <div>
                 <h2 class="text-base font-semibold text-slate-900 dark:text-white">Lists</h2>

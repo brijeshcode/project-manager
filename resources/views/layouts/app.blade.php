@@ -7,7 +7,7 @@
 
         @include('layouts._theme-script')
 
-        <title>{{ config('app.name', 'Helm') }}</title>
+        <title>{{ \App\Support\Settings::appName() }}</title>
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
@@ -23,7 +23,7 @@
                 ['My sprint',     'sprints.mine',          'sprints.mine',                         'zap',         $u && ! $client],
                 ['Dashboard',     'portal.dashboard',      'portal.dashboard',                     'home',        $client],
                 ['Projects',      'portal.projects',       ['portal.projects', 'portal.project'],  'folder',      $client],
-                ['Clients',       'clients.index',         'clients.*',                            'users',       $u && $u->hasRole('super_admin')],
+                ['Clients',       'clients.index',         'clients.*',                            'users',       $u && $u->can('manage-clients')],
                 ['Projects',      'projects.index',        'projects.*',                           'folder',      $u && ! $client],
                 ['Recurring',     'billing.recurring',     ['billing.recurring', 'billing.recurring.*'], 'refresh',     $money],
                 ['Invoices',      'invoices.index',        'invoices.*',                           'document',    $money],
@@ -66,12 +66,16 @@
                 <!-- Brand -->
                 <div class="sb-brand flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-5 dark:border-gray-700">
                     <div class="flex items-center gap-2.5">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>
-                            </svg>
-                        </span>
-                        <span class="sb-label font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">Helm</span>
+                        @if ($logo = \App\Support\Settings::appLogoUrl())
+                            <img src="{{ $logo }}" alt="" class="h-8 w-8 rounded-lg object-contain" data-test="app-logo">
+                        @else
+                            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>
+                                </svg>
+                            </span>
+                        @endif
+                        <span class="sb-label font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">{{ \App\Support\Settings::appName() }}</span>
                     </div>
                     <button type="button" @click="open = false" class="text-slate-500 lg:hidden dark:text-gray-400" aria-label="Close menu">
                         <x-nav.icon name="x" class="h-6 w-6" />
@@ -164,7 +168,7 @@
                         <x-nav.icon name="menu" class="h-6 w-6" />
                     </button>
                     <div class="min-w-0 flex-1 truncate font-display text-lg font-semibold text-slate-900 dark:text-white">
-                        @isset($header){{ $header }}@else Helm @endisset
+                        @isset($header){{ $header }}@else {{ \App\Support\Settings::appName() }} @endisset
                     </div>
                     <button type="button" @click="$store.sidebar.cycle()" class="hidden rounded-md p-1.5 text-slate-500 hover:bg-slate-100 lg:inline-flex dark:text-gray-400 dark:hover:bg-gray-700"
                             :title="'Sidebar: ' + $store.sidebar.label[$store.sidebar.mode] + ' (click for ' + $store.sidebar.label[$store.sidebar.next()] + ')'"

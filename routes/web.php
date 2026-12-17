@@ -44,9 +44,8 @@ Route::middleware(['auth', 'role:client'])->prefix('portal')->name('portal.')->g
     Route::get('/subscriptions/{charge}', \App\Livewire\Portal\SubscriptionShow::class)->whereNumber('charge')->name('subscription');
 });
 
-// Client management — super_admin only
-Route::middleware(['auth', 'role:super_admin'])->group(function () {
-    Route::get('team', \App\Livewire\Team\Index::class)->name('team.index');
+Route::get('team', \App\Livewire\Team\Index::class)->middleware(['auth', 'role:super_admin'])->name('team.index');
+Route::middleware(['auth', 'can:manage-clients'])->group(function () {
     Route::get('clients', ClientIndex::class)->name('clients.index');
     Route::get('clients/create', ClientForm::class)->name('clients.create');
     Route::get('clients/{client}/edit', ClientForm::class)->name('clients.edit');

@@ -7,11 +7,16 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 /** Super-admin page: internal users (everyone but clients). New users get a reset link to set their own password. */
 class Index extends Component
 {
-    public const ROLES = ['project_manager' => 'Project manager', 'developer' => 'Developer'];
+    public const ROLES = ['super_admin' => 'Super admin', 'project_manager' => 'Project manager', 'developer' => 'Developer', 'designer' => 'Designer', 'tester' => 'Tester'];
+
+    /** Abilities a super admin can grant to other roles (super admin always has all). */
+    public const PERMISSIONS = ['manage-money' => 'Finance (invoices, payments, expenses, tax, currencies)', 'manage-clients' => 'Clients', 'manage-taxonomy' => 'Task types and labels'];
 
     /** null = modal closed, 0 = creating, id = editing. */
     public ?int $editing = null;
@@ -23,6 +28,11 @@ class Index extends Component
     public string $role = 'developer';
 
     public ?string $capacity = null;
+
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->hasRole('super_admin'), 403);
+    }
 
     public function create(): void
     {
@@ -60,9 +70,13 @@ class Index extends Component
 
         if ($this->editing) {
             $user = $this->internal()->findOrFail($this->editing);
+            if ($user->id === auth()->id() && $data['role'] !== 'super_admin') {
+                $this->addError('role', 'You cannot remove your own super admin role.');
+
+                return;
+            }
             $user->update($attrs);
-            // super_admin keeps that role; only the project_manager/developer part is swapped
-            $user->syncRoles([...$user->getRoleNames()->diff(array_keys(self::ROLES))->all(), $data['role']]);
+            $user->syncRoles([$data['role']]);
             $msg = 'Team member saved.';
         } else {
             $user = User::create([...$attrs, 'password' => Str::random(40)]);
@@ -86,6 +100,15 @@ class Index extends Component
         $this->dispatch('toast', type: 'success', message: $user->name.($user->active ? ' reactivated.' : ' deactivated; they can no longer sign in.'));
     }
 
+    public function togglePermission(string $role, string $permission): void
+    {
+        abort_unless(isset(self::ROLES[$role], self::PERMISSIONS[$permission]) && $role !== 'super_admin', 422);
+        $r = Role::findByName($role, 'web');
+        $p = Permission::findOrCreate($permission, 'web');
+        $r->hasPermissionTo($p) ? $r->revokePermissionTo($p) : $r->givePermissionTo($p);
+        $this->dispatch('toast', type: 'success', message: 'Permissions updated.');
+    }
+
     private function internal()
     {
         return User::whereDoesntHave('roles', fn ($q) => $q->where('name', 'client'));
@@ -95,6 +118,7 @@ class Index extends Component
     {
         return view('livewire.team.index', [
             'users' => $this->internal()->with('roles')->withCount('projects')->orderByDesc('active')->orderBy('name')->get(),
+            'roles' => Role::whereIn('name', array_keys(self::ROLES))->where('name', '!=', 'super_admin')->with('permissions')->get()->keyBy('name'),
         ]);
     }
 }

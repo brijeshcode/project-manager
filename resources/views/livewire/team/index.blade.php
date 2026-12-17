@@ -42,6 +42,32 @@
         </table>
     </x-ui.table-card>
 
+    <h2 class="mb-1 mt-8 text-base font-semibold text-slate-900 dark:text-white">Role permissions</h2>
+    <p class="mb-3 text-sm text-slate-500 dark:text-gray-400">What each role may manage. Super admins can do everything; Team and System stay super-admin only.</p>
+    <x-ui.table-card>
+        <table class="min-w-full divide-y divide-slate-200 text-sm dark:divide-gray-700" data-test="permission-matrix">
+            <thead>
+                <tr>
+                    <th class="table-th">Permission</th>
+                    @foreach ($roles as $name => $r)<th class="table-th text-center">{{ \App\Livewire\Team\Index::ROLES[$name] }}</th>@endforeach
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-gray-700">
+                @foreach (\App\Livewire\Team\Index::PERMISSIONS as $perm => $label)
+                    <tr wire:key="perm-{{ $perm }}">
+                        <td class="table-td">{{ $label }}</td>
+                        @foreach ($roles as $name => $r)
+                            <td class="table-td text-center">
+                                <input type="checkbox" @checked($r->permissions->contains('name', $perm)) wire:click="togglePermission('{{ $name }}', '{{ $perm }}')"
+                                       aria-label="{{ $label }} for {{ \App\Livewire\Team\Index::ROLES[$name] }}" class="rounded border-slate-300 text-brand-600" data-test="perm-{{ $name }}-{{ $perm }}">
+                            </td>
+                        @endforeach
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </x-ui.table-card>
+
     @if ($editing !== null)
         <div class="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="{{ $editing ? 'Edit member' : 'Add member' }}" x-data @keydown.escape.window="$wire.cancel()" data-test="user-form">
             <form wire:submit="save" class="card w-full max-w-lg space-y-4 p-5">

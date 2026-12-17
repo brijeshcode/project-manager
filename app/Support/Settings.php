@@ -14,7 +14,7 @@ class Settings
     public const NUMBER_FORMATS = ['international' => 'International — 1,234,567.00 · K, M', 'indian' => 'Indian — 12,34,567.00 · K, L, Cr'];
 
     /** Group a key is stored under when the caller names none. */
-    private const GROUPS = ['local_currency' => 'currency', 'page_size' => 'system', 'sidebar_layout' => 'system', 'number_format' => 'system', 'dashboard_default_tab' => 'system'];
+    private const GROUPS = ['local_currency' => 'currency', 'page_size' => 'system', 'sidebar_layout' => 'system', 'number_format' => 'system', 'dashboard_default_tab' => 'system', 'app_name' => 'system', 'app_logo' => 'system'];
 
     public const DASHBOARD_TABS = ['financial' => 'Financial', 'project' => 'Project'];
 
@@ -72,5 +72,18 @@ class Settings
         $v = self::get('dashboard_default_tab', 'financial');
 
         return array_key_exists($v, self::DASHBOARD_TABS) ? $v : 'financial';
+    }
+
+    public static function appName(): string
+    {
+        return self::get('app_name') ?: config('app.name', 'Helm');
+    }
+
+    /** Public URL of the uploaded logo, or null for the built-in mark. */
+    public static function appLogoUrl(): ?string
+    {
+        $p = self::get('app_logo');
+
+        return $p ? \Illuminate\Support\Facades\Storage::disk('public')->url($p) : null;
     }
 }

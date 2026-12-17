@@ -6,7 +6,7 @@
 
         @include('layouts._theme-script')
 
-        <title>{{ config('app.name', 'Helm') }}</title>
+        <title>{{ \App\Support\Settings::appName() }}</title>
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         <style>
@@ -15,7 +15,7 @@
             @media (prefers-reduced-motion: reduce) { .helm-wheel { animation: none; } }
         </style>
     </head>
-    @php($app = config('app.name', 'Helm'))
+    @php($app = \App\Support\Settings::appName())
     <body class="min-h-full bg-white font-sans antialiased text-slate-800 dark:bg-gray-900 dark:text-gray-200">
         {{-- Hero: the navy brand panel from the sign-in page, widened to the whole fold --}}
         <section class="relative overflow-hidden bg-[#0b1b3a] text-white">

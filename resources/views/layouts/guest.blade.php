@@ -7,7 +7,7 @@
 
         @include('layouts._theme-script')
 
-        <title>{{ config('app.name', 'Helm') }}</title>
+        <title>{{ \App\Support\Settings::appName() }}</title>
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
@@ -27,7 +27,7 @@
                     @endfor
                 </svg>
 
-                <span class="relative font-display text-2xl font-bold tracking-tight">{{ config('app.name', 'Helm') }}</span>
+                <span class="relative font-display text-2xl font-bold tracking-tight">{{ \App\Support\Settings::appName() }}</span>
 
                 <div class="relative max-w-md">
                     <h2 class="font-display text-4xl font-semibold leading-[1.1] tracking-tight">
@@ -53,14 +53,14 @@
                     </div>
                 </div>
 
-                <p class="relative text-xs text-blue-100/50">&copy; {{ date('Y') }} {{ config('app.name', 'Helm') }}</p>
+                <p class="relative text-xs text-blue-100/50">&copy; {{ date('Y') }} {{ \App\Support\Settings::appName() }}</p>
             </aside>
 
             {{-- Form --}}
             <main class="flex min-h-full flex-col justify-center px-6 py-12 sm:px-12">
                 <div class="mx-auto w-full max-w-sm">
                     <span class="mb-10 block font-display text-2xl font-bold tracking-tight text-brand-600 dark:text-white lg:hidden">
-                        {{ config('app.name', 'Helm') }}
+                        {{ \App\Support\Settings::appName() }}
                     </span>
                     {{ $slot }}
                 </div>
