@@ -123,7 +123,7 @@
                                         </button>
                                         <x-ui.task-code :task="$task" />
 
-                                        brijesh testing
+                                        brijesh testing1212
                                         @if ($client)<span class="min-w-0 flex-1 truncate text-sm font-medium text-slate-800">{{ $task->title }}</span>@else<a href="{{ route('tasks.show', $task) }}" wire:navigate data-test="task-link" class="min-w-0 flex-1 truncate text-sm font-medium text-slate-800 hover:text-brand-600">{{ $task->title }}</a>@endif
                                         @unless ($client)
                                         @php $pub = $task->status === \App\Enums\TaskStatus::Published; @endphp
