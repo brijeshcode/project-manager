@@ -20,7 +20,6 @@
             // [label, route, active pattern, icon, visible]
             $nav = collect([
                 ['Dashboard',     'dashboard',             'dashboard',                            'home',        $u && ! $client],
-                ['My sprint',     'sprints.mine',          'sprints.mine',                         'zap',         $u && ! $client],
                 ['Dashboard',     'portal.dashboard',      'portal.dashboard',                     'home',        $client],
                 ['Projects',      'portal.projects',       ['portal.projects', 'portal.project'],  'folder',      $client],
                 ['Clients',       'clients.index',         'clients.*',                            'users',       $u && $u->can('manage-clients')],
@@ -34,6 +33,11 @@
                 ['Payments',      'portal.payments',       ['portal.payments', 'portal.payment'],  'credit-card', $client && $u->client?->portalShows('payments')],
                 ['Statement',     'portal.statement',      'portal.statement',                     'document',    $client && $u->client?->portalShows('statement')],
                 ['Subscriptions', 'portal.subscriptions',  ['portal.subscriptions', 'portal.subscription'], 'refresh', $client],
+            ])->filter(fn ($i) => $i[4]);
+            $workNav = collect([
+                ['My sprint',     'sprints.mine',          'sprints.mine',                         'zap',         $u && ! $client],
+                ['Modules',       'work.modules',          'work.modules',                         'folder',      $u && ! $client],
+                ['Tasks',         'work.tasks',            'work.tasks',                           'check',       $u && ! $client],
             ])->filter(fn ($i) => $i[4]);
             $settingsNav = collect([
                 ['Currencies',    'currencies.index',      'currencies.*',                         'coins',              $money, 'Financial'],
@@ -95,6 +99,14 @@
                             <x-nav.item :route="$route" :pattern="$pattern" :icon="$icon">{{ $label }}</x-nav.item>
                         @endforeach
                     </div>
+                    @if ($workNav->isNotEmpty())
+                        <div class="space-y-1" data-test="work-nav">
+                            <p class="sb-heading px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Work</p>
+                            @foreach ($workNav as [$label, $route, $pattern, $icon])
+                                <x-nav.item :route="$route" :pattern="$pattern" :icon="$icon">{{ $label }}</x-nav.item>
+                            @endforeach
+                        </div>
+                    @endif
                     @php $sOpen = $settingsNav->contains(fn ($i) => request()->routeIs($i[2])); @endphp
                     <div class="space-y-1" data-test="settings-nav" x-data="{ s: @js($sOpen) }">
                         <button type="button" @click="s = !s" :aria-expanded="s" class="sb-heading flex w-full items-center justify-between px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-slate-600">

@@ -112,6 +112,8 @@ Route::middleware(['auth', 'can:manage-money'])->prefix('invoices')->name('invoi
 Route::middleware(['auth'])->group(function () {
     Route::get('invoices/{invoice}/pdf', \App\Http\Controllers\InvoicePdfController::class)->name('invoices.pdf');
     Route::get('my-sprint', \App\Livewire\Sprints\Mine::class)->name('sprints.mine');
+    Route::get('work/modules', \App\Livewire\Work\Modules::class)->name('work.modules');
+    Route::get('work/tasks', \App\Livewire\Work\Tasks::class)->name('work.tasks');
     Route::get('projects', ProjectIndex::class)->name('projects.index');
     Route::get('projects/create', ProjectForm::class)->name('projects.create');
     Route::get('projects/{project}', ProjectShow::class)->name('projects.show');
