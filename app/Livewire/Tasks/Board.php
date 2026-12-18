@@ -240,6 +240,13 @@ class Board extends Component
             }
         }
 
+        if ($task->status === \App\Enums\TaskStatus::Draft && $task->board_column_id !== $column) {
+            unset($this->columns); // re-render puts the card back
+            $this->dispatch('toast', type: 'warning', message: 'Publish the task before moving it to another column.');
+
+            return;
+        }
+
         // `order` = card ids of the target column after the drop; the slot that matters is among this task's own module
         if ($order) {
             $sameModule = Task::whereIn('id', array_map('intval', $order))->where('module_id', $task->module_id)->pluck('id')->all();

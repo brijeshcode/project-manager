@@ -238,6 +238,7 @@ class Show extends Component
     {
         $this->authorize('update', $this->task);
         abort_unless($this->task->module->project->columns()->whereKey($columnId)->exists(), 422);
+        abort_if($this->task->status === TaskStatus::Draft, 422, 'Publish the task before moving it to another column.');
         $this->task->update(['board_column_id' => $columnId]);
     }
 

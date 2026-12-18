@@ -92,7 +92,10 @@
                 </x-ui.side-section>
 
                 <x-ui.side-section title="Board column" name="column">
-                    @if ($canEdit)
+                    @if ($canEdit && $task->status->value === 'draft')
+                        <p>{{ $task->column?->name }}</p>
+                        <p class="mt-1 text-xs text-amber-600 dark:text-amber-400" data-test="column-draft-lock">Publish the task to move it.</p>
+                    @elseif ($canEdit)
                         <select wire:change="moveColumn($event.target.value)" class="select h-9 text-sm" data-test="column-select">
                             @foreach ($columns as $col) <option value="{{ $col->id }}" @selected($col->id === $task->board_column_id)>{{ $col->name }} ({{ str_replace('_', ' ', $col->stage) }})</option> @endforeach
                         </select>

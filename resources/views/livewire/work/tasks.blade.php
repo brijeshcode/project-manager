@@ -5,7 +5,7 @@
             <div class="inline-flex rounded-lg border border-slate-200 text-sm dark:border-gray-700" role="group" aria-label="Status">
                 @foreach (['all' => 'Any status', 'published' => 'Published', 'draft' => 'Draft'] as $key => $label)
                     <button type="button" wire:click="$set('status', '{{ $key }}')" aria-pressed="{{ $status === $key ? 'true' : 'false' }}" data-test="status-{{ $key }}"
-                        @class(['px-3 py-1.5 font-medium first:rounded-l-lg last:rounded-r-lg', 'bg-brand-600 text-white' => $status === $key, 'text-slate-600 hover:bg-slate-50 dark:text-gray-300 dark:hover:bg-gray-700' => $status !== $key])>{{ $label }}</button>
+                        @class(['px-3 py-1.5 font-medium first:rounded-l-lg last:rounded-r-lg', 'bg-brand-600 text-white' => $status === $key, 'text-slate-600 hover:bg-slate-50 dark:text-gray-300 dark:hover:bg-gray-700' => $status !== $key])>{{ $label }} <span class="ml-1 tabular-nums opacity-70" data-test="count-{{ $key }}">{{ $counts[$key] }}</span></button>
                 @endforeach
             </div>
             <div class="inline-flex rounded-lg border border-slate-200 text-sm dark:border-gray-700" role="group" aria-label="Show">

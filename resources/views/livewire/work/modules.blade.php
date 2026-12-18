@@ -4,7 +4,7 @@
             <div class="inline-flex rounded-lg border border-slate-200 text-sm dark:border-gray-700" role="group" aria-label="Status">
                 @foreach (['all' => 'Any status', 'published' => 'Published', 'draft' => 'Draft'] as $key => $label)
                     <button type="button" wire:click="$set('status', '{{ $key }}')" aria-pressed="{{ $status === $key ? 'true' : 'false' }}" data-test="status-{{ $key }}"
-                        @class(['px-3 py-1.5 font-medium first:rounded-l-lg last:rounded-r-lg', 'bg-brand-600 text-white' => $status === $key, 'text-slate-600 hover:bg-slate-50 dark:text-gray-300 dark:hover:bg-gray-700' => $status !== $key])>{{ $label }}</button>
+                        @class(['px-3 py-1.5 font-medium first:rounded-l-lg last:rounded-r-lg', 'bg-brand-600 text-white' => $status === $key, 'text-slate-600 hover:bg-slate-50 dark:text-gray-300 dark:hover:bg-gray-700' => $status !== $key])>{{ $label }} <span class="ml-1 tabular-nums opacity-70" data-test="count-{{ $key }}">{{ $counts[$key] }}</span></button>
                 @endforeach
             </div>
         </x-slot>
@@ -25,6 +25,7 @@
                     <x-ui.badge :color="\App\Models\Module::STATUS_COLORS[$m->work_status] ?? 'slate'">{{ \App\Models\Module::STATUS_LABELS[$m->work_status] ?? $m->work_status }}</x-ui.badge>
                     <x-ui.progress :pct="$progress->forModule($m)" class="w-40" />
                     <span class="text-xs tabular-nums text-slate-500 dark:text-gray-400">{{ $open }} open {{ \Illuminate\Support\Str::plural('task', $open) }}</span>
+                    <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs tabular-nums text-slate-600 dark:bg-gray-700 dark:text-gray-300" title="Tasks shown for this filter" data-test="module-count">{{ $m->tasks->count() }} {{ ['all' => '', 'published' => 'published', 'draft' => 'draft'][$status] }} {{ \Illuminate\Support\Str::plural('task', $m->tasks->count()) }}</span>
                 </div>
                 <div x-show="open" x-cloak class="space-y-2 border-t border-slate-100 px-4 py-3 dark:border-gray-700">
                     @forelse ($m->tasks as $t)

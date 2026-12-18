@@ -168,6 +168,11 @@ class Form extends Component
                 unset($data['estimate_hours'], $data['budget_amount']);
             }
             $this->stripMoney($data, $task);
+            if ($data['status'] === 'draft' && $data['board_column_id'] && (int) $data['board_column_id'] !== $task->board_column_id) {
+                $this->addError('board_column_id', 'Publish the task before moving it to another column.');
+
+                return;
+            }
             if (! $this->withinBudget($data, $task)) {
                 return;
             }
