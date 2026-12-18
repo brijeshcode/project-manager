@@ -228,6 +228,13 @@ class Show extends Component
         $this->dispatch('toast', type: 'success', message: $m->client_visible ? "{$m->name} is now visible to the client." : "{$m->name} is now hidden from the client.");
     }
 
+    public function toggleTaskPublished(int $taskId): void
+    {
+        $this->authorize('update', $this->project);
+        $t = Task::visibleTo(auth()->user())->whereIn('module_id', $this->project->modules()->select('id'))->findOrFail($taskId);
+        $t->update(['status' => $t->status === TaskStatus::Published ? TaskStatus::Draft : TaskStatus::Published]);
+    }
+
     /** Add/remove one assignee straight from the list (same logging as the module page sidebar). */
     public function toggleModuleAssignee(int $moduleId, int $userId): void
     {

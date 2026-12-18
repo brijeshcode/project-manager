@@ -124,6 +124,11 @@
                                         <x-ui.task-code :task="$task" />
                                         @if ($client)<span class="min-w-0 flex-1 truncate text-sm font-medium text-slate-800">{{ $task->title }}</span>@else<a href="{{ route('tasks.show', $task) }}" wire:navigate data-test="task-link" class="min-w-0 flex-1 truncate text-sm font-medium text-slate-800 hover:text-brand-600">{{ $task->title }}</a>@endif
                                         @unless ($client)
+                                        @php $pub = $task->status === \App\Enums\TaskStatus::Published; @endphp
+                                        <button type="button" @if ($canManage) wire:click="toggleTaskPublished({{ $task->id }})" @else disabled @endif role="switch" aria-checked="{{ $pub ? 'true' : 'false' }}" title="{{ $pub ? 'Published. Click to make draft' : 'Draft: not counted in budget or progress. Click to publish' }}" data-test="task-publish-toggle"
+                                            @class(['inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset transition', 'bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/30' => $pub, 'bg-amber-50 text-amber-700 ring-amber-200 hover:bg-amber-100 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/30' => ! $pub])>
+                                            <span @class(['h-1.5 w-1.5 rounded-full', 'bg-emerald-500' => $pub, 'bg-amber-500' => ! $pub])></span>{{ $pub ? 'Live' : 'Draft' }}
+                                        </button>
                                         <x-ui.assignees :users="$task->assignees" :candidates="$canManage ? $candidates : null" method="toggleTaskAssignee" :id="$task->id" />
                                         @endunless
                                         @can('manage-money')
@@ -135,7 +140,6 @@
                                             <x-ui.label-chip :label="$l" class="hidden sm:inline-flex" />
                                         @endforeach
                                         <x-ui.type-badge :type="$task->type" />
-                                        @if ($task->status === \App\Enums\TaskStatus::Draft)<x-ui.badge color="slate" title="Drafts do not count toward budget or progress" data-test="task-draft">Draft</x-ui.badge>@endif
                                         <x-ui.priority :value="$task->priority" />
                                         <x-ui.deadline :date="$task->deadline" :done="$task->column?->stage === 'done'" class="text-xs" />
                                         <x-ui.stage-badge :column="$task->column" />

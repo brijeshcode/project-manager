@@ -113,6 +113,20 @@
                     @endif
                 </x-ui.side-section>
 
+                <x-ui.side-section title="Status" name="status">
+                    @php $pub = $task->status->value === 'published'; @endphp
+                    <div role="radiogroup" aria-label="Status" class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium dark:bg-gray-800" data-test="status-side">
+                        @foreach (['draft' => 'Draft', 'published' => 'Published'] as $v => $l)
+                            @php $on = $pub === ($v === 'published'); @endphp
+                            <button type="button" role="radio" aria-checked="{{ $on ? 'true' : 'false' }}" @if ($canEdit && ! $on) wire:click="togglePublished" @else disabled @endif
+                                @class(['inline-flex items-center gap-1.5 rounded-md px-3 py-1 transition', 'bg-white text-slate-900 shadow-sm dark:bg-gray-700 dark:text-white' => $on, 'text-slate-500 hover:text-slate-700 dark:text-gray-400 dark:hover:text-gray-200' => ! $on])>
+                                <span @class(['h-1.5 w-1.5 rounded-full', 'bg-emerald-500' => $v === 'published', 'bg-amber-500' => $v === 'draft', 'opacity-40' => ! $on])></span>{{ $l }}
+                            </button>
+                        @endforeach
+                    </div>
+                    @unless ($pub)<p class="mt-1.5 text-xs text-amber-600 dark:text-amber-400">Not counted in budget or progress</p>@endunless
+                </x-ui.side-section>
+
                 @include('livewire.items._sidebar-people', ['canEdit' => $canEdit])
 
                 <x-ui.side-section title="Deadline" name="deadline" :panel="$panel" :can="$canEdit">
@@ -135,13 +149,6 @@
                             @foreach ($types as $o) <option value="{{ $o->id }}">{{ $o->name }}</option> @endforeach
                         </select>
                         @error('typeId') <p class="field-error">{{ $message }}</p> @enderror
-                    </x-slot:editor>
-                </x-ui.side-section>
-
-                <x-ui.side-section title="Status" name="status" :panel="$panel" :can="$canEdit">
-                    <p data-test="status-side">{{ $task->status->value === 'draft' ? 'Draft: not counted in budget or progress' : 'Published' }}</p>
-                    <x-slot:editor>
-                        <select wire:model="status" class="select h-8 text-sm"><option value="draft">Draft</option><option value="published">Published</option></select>
                     </x-slot:editor>
                 </x-ui.side-section>
 

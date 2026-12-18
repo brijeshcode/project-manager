@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Tasks;
 
+use App\Enums\TaskStatus;
 use App\Exceptions\OverBudget;
 use App\Livewire\Concerns\HandlesBudgetBlock;
 use App\Livewire\Concerns\ItemPage;
@@ -139,13 +140,19 @@ class Show extends Component
             'deadline' => $this->saveDeadline($t),
             'type' => $t->update(['task_type_id' => $this->validate(['typeId' => ['required', Rule::exists('task_types', 'id')]])['typeId']]),
             'priority' => $t->update($this->validate(['priority' => 'integer|in:0,1,2'])),
-            'status' => $t->update($this->validate(['status' => 'required|in:draft,published'])),
             'visibility' => $this->saveVisibility($t),
             'estimate' => $this->saveEstimate($t),
             'billing' => $this->saveBilling($t),
             'dates' => $this->saveDates($t),
             default => null,
         };
+    }
+
+    public function togglePublished(): void
+    {
+        $this->authorize('update', $this->task);
+        $this->task->update(['status' => $this->task->status === TaskStatus::Published ? TaskStatus::Draft : TaskStatus::Published]);
+        $this->status = $this->task->status->value;
     }
 
     private function saveVisibility(Task $t): void
