@@ -26,7 +26,7 @@ class Form extends Component
     public int    $module_id       = 0;
     public string $title           = '';
     public string $description     = '';
-    public string $status          = 'draft';
+    public string $status          = 'published';
     public bool   $is_idea         = false;
     public int    $priority        = 0;
     public ?int   $task_type_id    = null;

@@ -135,6 +135,7 @@
                                             <x-ui.label-chip :label="$l" class="hidden sm:inline-flex" />
                                         @endforeach
                                         <x-ui.type-badge :type="$task->type" />
+                                        @if ($task->status === \App\Enums\TaskStatus::Draft)<x-ui.badge color="slate" title="Drafts do not count toward budget or progress" data-test="task-draft">Draft</x-ui.badge>@endif
                                         <x-ui.priority :value="$task->priority" />
                                         <x-ui.deadline :date="$task->deadline" :done="$task->column?->stage === 'done'" class="text-xs" />
                                         <x-ui.stage-badge :column="$task->column" />

@@ -138,6 +138,13 @@
                     </x-slot:editor>
                 </x-ui.side-section>
 
+                <x-ui.side-section title="Status" name="status" :panel="$panel" :can="$canEdit">
+                    <p data-test="status-side">{{ $task->status->value === 'draft' ? 'Draft: not counted in budget or progress' : 'Published' }}</p>
+                    <x-slot:editor>
+                        <select wire:model="status" class="select h-8 text-sm"><option value="draft">Draft</option><option value="published">Published</option></select>
+                    </x-slot:editor>
+                </x-ui.side-section>
+
                 <x-ui.side-section title="Priority" name="priority" :panel="$panel" :can="$canEdit">
                     <x-ui.priority :value="$task->priority" />
                     <x-slot:editor>
@@ -189,7 +196,6 @@
                         <div class="space-y-1.5">
                             <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="clientVisible" class="rounded border-slate-300 text-brand-600"> Visible to the client</label>
                             <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="isIdea" class="rounded border-slate-300 text-brand-600"> Idea / backlog item</label>
-                            <select wire:model="status" class="select h-8 text-sm"><option value="draft">Draft</option><option value="published">Published</option></select>
                         </div>
                     </x-slot:editor>
                 </x-ui.side-section>

@@ -139,6 +139,7 @@ class Show extends Component
             'deadline' => $this->saveDeadline($t),
             'type' => $t->update(['task_type_id' => $this->validate(['typeId' => ['required', Rule::exists('task_types', 'id')]])['typeId']]),
             'priority' => $t->update($this->validate(['priority' => 'integer|in:0,1,2'])),
+            'status' => $t->update($this->validate(['status' => 'required|in:draft,published'])),
             'visibility' => $this->saveVisibility($t),
             'estimate' => $this->saveEstimate($t),
             'billing' => $this->saveBilling($t),
@@ -149,8 +150,8 @@ class Show extends Component
 
     private function saveVisibility(Task $t): void
     {
-        $this->validate(['clientVisible' => 'boolean', 'status' => 'required|in:draft,published', 'isIdea' => 'boolean']);
-        $t->update(['client_visible' => $this->clientVisible, 'status' => $this->status, 'is_idea' => $this->isIdea]);
+        $this->validate(['clientVisible' => 'boolean', 'isIdea' => 'boolean']);
+        $t->update(['client_visible' => $this->clientVisible, 'is_idea' => $this->isIdea]);
     }
 
     private function saveDeadline(Task $t): void
