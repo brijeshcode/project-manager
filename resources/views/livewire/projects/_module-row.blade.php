@@ -122,6 +122,8 @@
                                             <x-icon name="chevron-right" class="h-4 w-4 text-slate-400 transition" ::class="open && 'rotate-90'" />
                                         </button>
                                         <x-ui.task-code :task="$task" />
+
+                                        brijesh testing
                                         @if ($client)<span class="min-w-0 flex-1 truncate text-sm font-medium text-slate-800">{{ $task->title }}</span>@else<a href="{{ route('tasks.show', $task) }}" wire:navigate data-test="task-link" class="min-w-0 flex-1 truncate text-sm font-medium text-slate-800 hover:text-brand-600">{{ $task->title }}</a>@endif
                                         @unless ($client)
                                         @php $pub = $task->status === \App\Enums\TaskStatus::Published; @endphp
